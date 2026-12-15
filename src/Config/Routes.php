@@ -19,6 +19,7 @@ use Koru\Resources\TagResource;
 /** @var RouteCollection $routes */
 $routes->group(trim(config('Koru')->routePrefix, '/'), ['namespace' => 'Koru\Controllers', 'filter' => GuestSession::class], static function (RouteCollection $routes): void {
     $routes->get('/', 'HomeController::index', ['as' => 'koru-home']);
+    $routes->get('categories', 'HomeController::categoryIndex', ['as' => 'koru-category-index']);
     // Each address starts with the ID, as in `f/12-plugins`, so a changed slug never breaks a link.
     $routes->get('f/(:segment)', 'ForumsController::show/$1', ['as' => 'koru-forum']);
     $routes->get('t/(:segment)', 'TopicsController::show/$1', ['as' => 'koru-topic']);
