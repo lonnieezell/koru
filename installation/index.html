@@ -575,7 +575,8 @@ a package module from its own <code>Config\Registrar</code>.</p>
 <h2 id="check-it-works">Check it works</h2>
 <ul>
 <li>Visit <code>/forum</code>: the empty forum home renders inside your site's theme.</li>
-<li>Sign in to the admin as a superadmin or admin: <strong>Forum</strong> appears in the sidebar.</li>
+<li>Sign in to the admin as a superadmin or admin: <strong>Forums</strong> appears in the sidebar. Add categories, forums and link
+  forums there; set <code>Config\Koru::$home</code> to <code>index</code> to list them on the forum home.</li>
 </ul>
 <h2 id="permissions">Permissions</h2>
 <p><code>bonfire:permissions</code> grants these to Bonfire's default groups:</p>
@@ -597,7 +598,25 @@ a package module from its own <code>Config\Registrar</code>.</p>
 </tr>
 <tr>
 <td><code>koru.manage</code></td>
-<td>Manage forums, tags and forum settings</td>
+<td>Manage tags and forum settings</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td><code>koru.forums.list</code></td>
+<td>See the forum tree in the admin</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td><code>koru.forums.create</code></td>
+<td>Add categories, forums and link forums</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td><code>koru.forums.edit</code></td>
+<td>Edit, reorder and nest forums</td>
 <td style="text-align: center;">✓</td>
 <td style="text-align: center;">✓</td>
 </tr>

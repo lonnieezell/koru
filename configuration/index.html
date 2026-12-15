@@ -389,6 +389,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#styling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Styling
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -461,6 +472,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#styling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Styling
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -514,7 +536,7 @@
 <tr>
 <td><code>$home</code></td>
 <td><code>feed</code></td>
-<td>What the forum home shows: <code>feed</code> (recent discussions across all forums) or <code>index</code> (categories and their forums). Not used yet.</td>
+<td>What the forum home shows: <code>feed</code> (recent discussions across all forums) or <code>index</code> (categories and their forums). The feed is still a placeholder.</td>
 </tr>
 <tr>
 <td><code>$theme</code></td>
@@ -537,14 +559,20 @@
 <p>Every public Koru view can be replaced from your theme. Copy the view from Koru's <code>src/Views/</code> into a <code>koru/</code> folder
 in your theme, keeping its name. For example, to change the forum home in the <code>App</code> theme, create
 <code>themes/App/koru/home.php</code>. Koru uses your copy instead of its own.</p>
-<p>An overriding view receives the same data as Koru's, including <code>$layout</code> and <code>$section</code>, so it can extend the same
-layout:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">extend</span><span class="p">(</span><span class="nv">$layout</span><span class="p">)</span> <span class="cp">?&gt;</span>
+<p>An overriding view receives the same data as Koru's. Koru's pages extend <code>$shell</code>, the forum's layout with its header
+and rails, and fill its <code>koru</code> section:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">extend</span><span class="p">(</span><span class="nv">$shell</span><span class="p">)</span> <span class="cp">?&gt;</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">section</span><span class="p">(</span><span class="nv">$section</span><span class="p">)</span> <span class="cp">?&gt;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">section</span><span class="p">(</span><span class="s1">'koru'</span><span class="p">)</span> <span class="cp">?&gt;</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="x">    &lt;!-- your markup --&gt;</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">endSection</span><span class="p">()</span> <span class="cp">?&gt;</span>
 </code></pre></div>
+<p>The shell is the <code>layout</code> view, so <code>koru/layout.php</code> in your theme replaces it. It extends your theme's <code>$layout</code> and
+fills <code>$section</code>. A page can skip the shell and extend <code>$layout</code> directly, filling <code>$section</code>.</p>
+<h2 id="styling">Styling</h2>
+<p>Koru links <code>koru.css</code>, served from the package. Its rules sit in <code>koru.*</code> cascade layers, so your theme's own styles
+always win. Each <code>--koru-*</code> custom property reads a matching <code>--site-*</code> property first, so a theme can restyle the forum
+by setting, for example, <code>--site-accent</code>, <code>--site-bg</code>, <code>--site-text</code> and <code>--site-font</code> on <code>:root</code>.</p>
 
 
 

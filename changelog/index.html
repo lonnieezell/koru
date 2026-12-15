@@ -490,6 +490,11 @@
 <li>Koru installs into a Bonfire 2 app as a package module: an empty forum home at <code>/forum</code> (configurable), a Forum
   admin page, and the <code>koru.moderate</code>, <code>koru.manage</code> and <code>koru.bypass-throttle</code> permissions.</li>
 <li>Themes can override any public Koru view with <code>koru/{view}.php</code>.</li>
+<li>The forum tree: categories, forums and link forums, managed at <strong>Forums</strong> in the admin, which replaces the Forum
+  admin page. It needs the new <code>koru.forums.list</code>, <code>koru.forums.create</code> and <code>koru.forums.edit</code> permissions;
+  <code>koru.manage</code> no longer opens it.</li>
+<li><code>$home = 'index'</code> shows the categories and their forums, with counts and a last-post slot, inside the forum's layout
+  shell. <code>koru.css</code> styles it.</li>
 <li>Requires PHP 8.4+.</li>
 </ul>
 
