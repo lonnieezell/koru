@@ -401,6 +401,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#request-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request limits
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Request limits">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#see-who-is-throttled" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See who is throttled
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#counters-and-test-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -513,6 +541,34 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#request-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request limits
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Request limits">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#see-who-is-throttled" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See who is throttled
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -634,6 +690,16 @@
 <td><code>10</code></td>
 <td>How deep <code>?page=N</code> goes in a forum's topic list. Past it, an "Older topics" link pages on with a <code>?before=</code> cursor, which costs the same however deep it goes. A higher page number gets a 404.</td>
 </tr>
+<tr>
+<td><code>$throttle</code></td>
+<td>see <a href="#request-limits">Request limits</a></td>
+<td>How many requests a minute guests, members, trusted members and staff get.</td>
+</tr>
+<tr>
+<td><code>$trustedLevel</code></td>
+<td><code>2</code></td>
+<td>The trust level a member needs for the <code>trusted</code> limits. Nothing raises trust levels yet.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="restricting-forums-to-groups">Restricting forums to groups</h2>
@@ -673,6 +739,82 @@ if the browser sends none.</p>
 <p>To check your site, ask for a page without cookies. There should be no <code>Set-Cookie</code> line:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="go">curl -s -D - -o /dev/null https://example.com/forum</span>
 </code></pre></div>
+<h2 id="request-limits">Request limits</h2>
+<p>Every request to the public forum counts towards a limit per minute. The <code>Koru\Filters\TieredThrottle</code> filter on Koru's
+public routes applies <code>$throttle</code>, which has these defaults:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Who</th>
+<th style="text-align: right;"><code>read</code></th>
+<th style="text-align: right;"><code>expensive</code></th>
+<th style="text-align: right;"><code>write</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>guest</code></td>
+<td>Visitors who aren't signed in</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td><code>member</code></td>
+<td>Signed-in members</td>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr>
+<td><code>trusted</code></td>
+<td>Members whose trust level is <code>$trustedLevel</code> or higher</td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr>
+<td><code>staff</code></td>
+<td>Anyone with <code>koru.moderate</code></td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">120</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>expensive</code> is the "Older topics" pages (<code>?before=</code>), and search once it arrives. <code>write</code> is any request that changes
+  something, and <code>read</code> is the rest. Each has its own budget, which refills steadily over the minute.</li>
+<li>Guests share a budget per IPv4 address or IPv6 /64 network. A member has one budget, whatever address they use.
+  A banned member counts as a guest.</li>
+<li>Users with the <code>koru.bypass-throttle</code> permission have no limits.</li>
+</ul>
+<p>To change the limits, copy the whole array to your <code>app/Config/Koru.php</code>, with every tier and class. A limit must be at
+least 1.</p>
+<div class="admonition warning">
+<p class="admonition-title">Behind a proxy, load balancer or CDN</p>
+<p>Set <code>$proxyIPs</code> in <code>app/Config/App.php</code>. Without it, CodeIgniter sees the proxy's address for every visitor, and all
+your guests share one budget.</p>
+</div>
+<p>The budgets live in CodeIgniter's cache, so the <code>dummy</code> handler turns the limits off. The file cache will do for a small
+site. Use Redis or Memcached on a busy one, or when you have more than one web server:</p>
+<ul>
+<li>Requests that arrive at the same moment can get past a limit, as CodeIgniter's throttler doesn't lock the budget. With
+  the file cache, a visitor with many parallel connections can get several times their limit.</li>
+<li>The file cache keeps a few small files for every visitor, also after they expire. <code>php spark cache:clear</code> removes them,
+  with everything else in the cache.</li>
+</ul>
+<p>Over the limit, a visitor gets a <code>429</code> with a <code>Retry-After</code> header and one line of text. If htmx made the request, the
+page stays as it is and shows "Slow down — try again in N s." for a few seconds. <code>koru.js</code> does that, in the element with
+the class <code>koru-toast</code>, so keep both if your theme replaces Koru's <code>layout</code> view.</p>
+<h3 id="see-who-is-throttled">See who is throttled</h3>
+<p>Add the <strong>Throttled visitors</strong> widget to your admin dashboard. It lists the addresses and members who went over the
+limits most in the last 24 hours, and needs the <code>koru.manage</code> permission. To keep a flood cheap, refusals are counted in
+the cache and written to <code>koru_throttled</code> in batches, so take the counts as estimates. Rows older than 24 hours are
+deleted as other visitors are throttled.</p>
+<p>Each refusal is also logged as a <code>warning</code>, such as <code>Koru throttled guest:203.0.113.7 (read)</code>. In production,
+CodeIgniter only logs errors and worse: raise <code>$threshold</code> in <code>app/Config/Logger.php</code> to 5 to see these.</p>
 <h2 id="counters-and-test-data">Counters and test data</h2>
 <p>Forums, topics and members keep counts, such as a topic's replies and a forum's latest post, so pages never count rows.
 If they drift, for example after editing the database by hand, rebuild them all from the posts:</p>
