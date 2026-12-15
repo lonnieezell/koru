@@ -390,6 +390,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#guests-and-cookies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guests and cookies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#counters-and-test-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -488,6 +499,17 @@
     <span class="md-ellipsis">
       
         Restricting forums to groups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#guests-and-cookies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guests and cookies
       
     </span>
   </a>
@@ -629,14 +651,36 @@ the admin, open its <strong>Access</strong> tab, turn on <strong>Restrict this f
 <li>A change through the admin applies at once. After editing <code>koru_forum_access</code> or a forum's parent by hand, it can take
   five minutes, or run <code>php spark cache:clear</code>.</li>
 </ul>
+<h2 id="guests-and-cookies">Guests and cookies</h2>
+<p>Forum pages set no cookie for guests, which a CDN or proxy needs before it can cache them. Koru doesn't send cache
+headers yet, so they still say <code>no-store</code>. CodeIgniter normally starts a session, and sends its cookie, as soon as
+anything reads it. Shield's <code>auth()-&gt;loggedIn()</code> does on every page, and so do Bonfire's
+alerts. On Koru's public routes the <code>Koru\Filters\GuestSession</code> filter gives a visitor who sends no session cookie a
+session that starts only when something writes to it. You can keep using <code>auth()</code> and <code>session()</code> in your theme, and
+members are recognised as usual, also when they come back with only the "remember me" cookie.</p>
+<p>These still start a session on a guest's page, and with it the cookie:</p>
+<ul>
+<li><strong>A form with <code>csrf_field()</code></strong> in your theme, such as a sign-in form in the header. Link to the sign-in page instead.</li>
+<li><strong>Bonfire's consent banner</strong>, whose form has one too, until the visitor has answered it.</li>
+<li><strong>Anything that reads the session before Koru's filter runs</strong>: a filter in <code>$globals</code> of <code>app/Config/Filters.php</code>, or
+  a module's <code>initFront()</code>. The global <code>csrf</code> filter is one. To run it only on requests that change something, move it
+  to <code>$methods</code>, and list all four, or forms that spoof a method lose their protection:
+  <code>['POST' =&gt; ['csrf'], 'PUT' =&gt; ['csrf'], 'PATCH' =&gt; ['csrf'], 'DELETE' =&gt; ['csrf']]</code>.</li>
+<li><strong>CodeIgniter's debug toolbar.</strong> Look at the headers with <code>CI_ENVIRONMENT = production</code>.</li>
+</ul>
+<p>Without a session, <code>redirect()-&gt;back()</code> sends a guest to the page in the <code>Referer</code> header, or to the site's home page
+if the browser sends none.</p>
+<p>To check your site, ask for a page without cookies. There should be no <code>Set-Cookie</code> line:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="go">curl -s -D - -o /dev/null https://example.com/forum</span>
+</code></pre></div>
 <h2 id="counters-and-test-data">Counters and test data</h2>
 <p>Forums, topics and members keep counts, such as a topic's replies and a forum's latest post, so pages never count rows.
 If they drift, for example after editing the database by hand, rebuild them all from the posts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="go">php spark koru:recount</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="go">php spark koru:recount</span>
 </code></pre></div>
 <p>To try Koru with realistic volumes, seed about 50,000 fake posts across new forums and members. It needs
 <code>fakerphp/faker</code>, which a CodeIgniter app has as a dev dependency:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="go">php spark db:seed "Koru\Database\Seeds\KoruSeeder"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="go">php spark db:seed "Koru\Database\Seeds\KoruSeeder"</span>
 </code></pre></div>
 <h2 id="overriding-korus-views">Overriding Koru's views</h2>
 <p>Every public Koru view can be replaced from your theme. Copy the view from Koru's <code>src/Views/</code> into a <code>koru/</code> folder
@@ -644,11 +688,11 @@ in your theme, keeping its name. For example, to change the forum home in the <c
 <code>themes/App/koru/home.php</code>. Koru uses your copy instead of its own.</p>
 <p>An overriding view receives the same data as Koru's. Koru's pages extend <code>$shell</code>, the forum's layout with its header
 and rails, and fill its <code>koru</code> section:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">extend</span><span class="p">(</span><span class="nv">$shell</span><span class="p">)</span> <span class="cp">?&gt;</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">section</span><span class="p">(</span><span class="s1">'koru'</span><span class="p">)</span> <span class="cp">?&gt;</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="x">    &lt;!-- your markup --&gt;</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">endSection</span><span class="p">()</span> <span class="cp">?&gt;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">extend</span><span class="p">(</span><span class="nv">$shell</span><span class="p">)</span> <span class="cp">?&gt;</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">section</span><span class="p">(</span><span class="s1">'koru'</span><span class="p">)</span> <span class="cp">?&gt;</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="x">    &lt;!-- your markup --&gt;</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">endSection</span><span class="p">()</span> <span class="cp">?&gt;</span>
 </code></pre></div>
 <p>The shell is the <code>layout</code> view, so <code>koru/layout.php</code> in your theme replaces it. It extends your theme's <code>$layout</code> and
 fills <code>$section</code>. A page can skip the shell and extend <code>$layout</code> directly, filling <code>$section</code>.</p>
