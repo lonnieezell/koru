@@ -379,6 +379,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#restricting-forums-to-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restricting forums to groups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#counters-and-test-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -471,6 +482,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#restricting-forums-to-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restricting forums to groups
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#counters-and-test-data" class="md-nav__link">
@@ -592,6 +614,21 @@
 </tr>
 </tbody>
 </table>
+<h2 id="restricting-forums-to-groups">Restricting forums to groups</h2>
+<p>Forums are open by default: guests read, and members start topics and reply. To restrict one, edit it at <strong>Forums</strong> in
+the admin, open its <strong>Access</strong> tab, turn on <strong>Restrict this forum to groups</strong> and tick what each group may do.</p>
+<ul>
+<li>Only the ticked groups get in. A group with nothing ticked, or one you add to the site later, has no access.</li>
+<li><strong>Everyone, guests included</strong> covers all visitors. For an announcements forum, tick only View for everyone and all
+  three for your staff's group. Guests never start topics or reply, whatever is ticked.</li>
+<li>The forums under it inherit the restriction until they get one of their own, which replaces it. Viewing a forum also
+  takes View on every forum above it.</li>
+<li>No group is exempt, not even superadmins. Tick their group if they should see the forum on the public site. They can
+  always change the forum in the admin.</li>
+<li>Starting topics and replying only work for a group that can also view.</li>
+<li>A change through the admin applies at once. After editing <code>koru_forum_access</code> or a forum's parent by hand, it can take
+  five minutes, or run <code>php spark cache:clear</code>.</li>
+</ul>
 <h2 id="counters-and-test-data">Counters and test data</h2>
 <p>Forums, topics and members keep counts, such as a topic's replies and a forum's latest post, so pages never count rows.
 If they drift, for example after editing the database by hand, rebuild them all from the posts:</p>
