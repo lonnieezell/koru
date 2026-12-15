@@ -379,6 +379,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#counters-and-test-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counters and test data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#overriding-korus-views" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -460,6 +471,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#counters-and-test-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counters and test data
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#overriding-korus-views" class="md-nav__link">
@@ -553,19 +575,43 @@
 <td><code>main</code></td>
 <td>The section of that layout Koru's views fill.</td>
 </tr>
+<tr>
+<td><code>$topicsPerPage</code></td>
+<td><code>25</code></td>
+<td>How many topics a forum page lists.</td>
+</tr>
+<tr>
+<td><code>$postsPerPage</code></td>
+<td><code>20</code></td>
+<td>How many posts a topic page shows. Changing it moves posts to other pages, so old links to page 3 land somewhere else. Post permalinks (<code>/forum/p/{id}</code>) still find the right page.</td>
+</tr>
+<tr>
+<td><code>$maxTopicListPage</code></td>
+<td><code>10</code></td>
+<td>How deep <code>?page=N</code> goes in a forum's topic list. Past it, an "Older topics" link pages on with a <code>?before=</code> cursor, which costs the same however deep it goes. A higher page number gets a 404.</td>
+</tr>
 </tbody>
 </table>
+<h2 id="counters-and-test-data">Counters and test data</h2>
+<p>Forums, topics and members keep counts, such as a topic's replies and a forum's latest post, so pages never count rows.
+If they drift, for example after editing the database by hand, rebuild them all from the posts:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="go">php spark koru:recount</span>
+</code></pre></div>
+<p>To try Koru with realistic volumes, seed about 50,000 fake posts across new forums and members. It needs
+<code>fakerphp/faker</code>, which a CodeIgniter app has as a dev dependency:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="go">php spark db:seed "Koru\Database\Seeds\KoruSeeder"</span>
+</code></pre></div>
 <h2 id="overriding-korus-views">Overriding Koru's views</h2>
 <p>Every public Koru view can be replaced from your theme. Copy the view from Koru's <code>src/Views/</code> into a <code>koru/</code> folder
 in your theme, keeping its name. For example, to change the forum home in the <code>App</code> theme, create
 <code>themes/App/koru/home.php</code>. Koru uses your copy instead of its own.</p>
 <p>An overriding view receives the same data as Koru's. Koru's pages extend <code>$shell</code>, the forum's layout with its header
 and rails, and fill its <code>koru</code> section:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">extend</span><span class="p">(</span><span class="nv">$shell</span><span class="p">)</span> <span class="cp">?&gt;</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">section</span><span class="p">(</span><span class="s1">'koru'</span><span class="p">)</span> <span class="cp">?&gt;</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="x">    &lt;!-- your markup --&gt;</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">endSection</span><span class="p">()</span> <span class="cp">?&gt;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">extend</span><span class="p">(</span><span class="nv">$shell</span><span class="p">)</span> <span class="cp">?&gt;</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">section</span><span class="p">(</span><span class="s1">'koru'</span><span class="p">)</span> <span class="cp">?&gt;</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="x">    &lt;!-- your markup --&gt;</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">endSection</span><span class="p">()</span> <span class="cp">?&gt;</span>
 </code></pre></div>
 <p>The shell is the <code>layout</code> view, so <code>koru/layout.php</code> in your theme replaces it. It extends your theme's <code>$layout</code> and
 fills <code>$section</code>. A page can skip the shell and extend <code>$layout</code> directly, filling <code>$section</code>.</p>
