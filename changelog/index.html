@@ -517,6 +517,11 @@
   write). Over the limit, visitors get a <code>429</code>, and htmx requests show a "Slow down" message. The <strong>Throttled visitors</strong>
   dashboard widget shows who it happens to. Run <code>php spark migrate --all</code> after updating, and if your site is behind a
   proxy, set <code>$proxyIPs</code> first. See <a href="../configuration/#request-limits">Request limits</a>.</li>
+<li><code>/robots.txt</code> keeps crawlers out of search, filters, cursor pages and post permalinks, and <code>/forum/sitemap.xml</code> lists
+  the topics guests can read. Delete your app's <code>public/robots.txt</code> to use Koru's. Every forum page has a
+  <code>rel="canonical"</code> link. See <a href="../configuration/#crawlers">Crawlers</a>.</li>
+<li><code>$bots</code> allows, throttles or blocks bots by user agent, with a list of AI crawlers to start from. Googlebot and Bingbot
+  can be verified by reverse DNS, for higher limits.</li>
 <li>Requires PHP 8.4+.</li>
 </ul>
 

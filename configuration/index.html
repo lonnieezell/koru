@@ -429,6 +429,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#crawlers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Crawlers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Crawlers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#robotstxt-and-the-sitemap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        robots.txt and the sitemap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#canonical-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Canonical addresses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#allow-throttle-or-block-bots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Allow, throttle or block bots
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verify-search-engines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify search engines
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#counters-and-test-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -573,6 +634,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#crawlers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Crawlers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Crawlers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#robotstxt-and-the-sitemap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        robots.txt and the sitemap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#canonical-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Canonical addresses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#allow-throttle-or-block-bots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Allow, throttle or block bots
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verify-search-engines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify search engines
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#counters-and-test-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -700,6 +822,21 @@
 <td><code>2</code></td>
 <td>The trust level a member needs for the <code>trusted</code> limits. Nothing raises trust levels yet.</td>
 </tr>
+<tr>
+<td><code>$bots</code></td>
+<td>see <a href="#crawlers">Crawlers</a></td>
+<td>Which bots to allow, throttle or block, by user agent.</td>
+</tr>
+<tr>
+<td><code>$botLimits</code></td>
+<td>see <a href="#crawlers">Crawlers</a></td>
+<td>How many requests a minute throttled bots and verified search engines get.</td>
+</tr>
+<tr>
+<td><code>$verifySearchEngines</code></td>
+<td><code>false</code></td>
+<td>Whether to check Googlebot and Bingbot by reverse DNS, and raise the limits of the real ones.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="restricting-forums-to-groups">Restricting forums to groups</h2>
@@ -815,14 +952,109 @@ the cache and written to <code>koru_throttled</code> in batches, so take the cou
 deleted as other visitors are throttled.</p>
 <p>Each refusal is also logged as a <code>warning</code>, such as <code>Koru throttled guest:203.0.113.7 (read)</code>. In production,
 CodeIgniter only logs errors and worse: raise <code>$threshold</code> in <code>app/Config/Logger.php</code> to 5 to see these.</p>
+<h2 id="crawlers">Crawlers</h2>
+<p>Koru gives well-behaved crawlers a short way to every topic, and keeps them out of pages that only repeat others.</p>
+<h3 id="robotstxt-and-the-sitemap">robots.txt and the sitemap</h3>
+<p><code>/robots.txt</code> disallows search, the feed's tabs, sorted lists, "Older topics" pages (<code>?before=</code>) and post permalinks, and
+links the sitemap. Bots that <code>$bots</code> blocks are told to stay out of the whole forum.</p>
+<div class="admonition warning">
+<p class="admonition-title">Delete <code>public/robots.txt</code></p>
+<p>CodeIgniter's app starter comes with one, and the web server sends that file instead of Koru's. If your site needs
+rules of its own, keep the file and copy the lines of Koru's into it: open <code>/robots.txt</code> without the file once to get
+them. Do the same if your site lives in a subfolder, as crawlers only read the file at the root of the domain.</p>
+</div>
+<p><code>/forum/sitemap.xml</code> is an index of sitemaps, <code>/forum/sitemap-1.xml</code> and so on. Together they list every topic that
+guests can read, with the time of its last post as <code>lastmod</code>. Each covers a fixed range of 2,000 topic IDs, so a crawler
+only fetches those that changed.</p>
+<ul>
+<li>Sitemaps are cached for an hour, so a new topic can take that long to show up. So can a hidden or deleted one to
+  leave.</li>
+<li>A forum you <a href="#restricting-forums-to-groups">restrict</a> in the admin leaves the sitemap at once.</li>
+<li>It's separate from the <code>/sitemap.xml</code> that Bonfire can serve for your site's content. If you use that too, submit
+  both to the search engines.</li>
+</ul>
+<h3 id="canonical-addresses">Canonical addresses</h3>
+<p>Every forum page has a <code>rel="canonical"</code> link. Pages of a topic or forum name themselves. A tab of the feed, or a page
+after a <code>?before=</code> cursor, names the whole list. Links to them are <code>nofollow</code>.</p>
+<p>Koru adds the link through Bonfire's <code>viewMeta</code> service, so your theme's layout must print it in its <code>&lt;head&gt;</code>, as
+Bonfire's App theme does:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="cp">&lt;?</span><span class="o">=</span> <span class="nv">$viewMeta</span><span class="o">-&gt;</span><span class="na">render</span><span class="p">(</span><span class="s1">'link'</span><span class="p">)</span> <span class="cp">?&gt;</span>
+</code></pre></div>
+<h3 id="allow-throttle-or-block-bots">Allow, throttle or block bots</h3>
+<p><code>$bots</code> maps a part of a user agent, in any letter case, to what happens to that bot. The first match counts.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>What the bot gets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>allow</code></td>
+<td>A guest's <a href="#request-limits">limits</a>, like bots that aren't listed</td>
+</tr>
+<tr>
+<td><code>throttle</code></td>
+<td>The <code>throttle</code> limits of <code>$botLimits</code>, shared by all the addresses it comes from</td>
+</tr>
+<tr>
+<td><code>block</code></td>
+<td>A <code>403</code> on every forum page, and its own rule in <code>robots.txt</code></td>
+</tr>
+</tbody>
+</table>
+<p>By default, Koru allows Googlebot, Bingbot and the bots that fetch pages for people who ask an AI assistant. It throttles
+crawlers that collect text for AI models, such as GPTBot, ClaudeBot and CCBot, and blocks Bytespider. To change the list,
+add to it in the constructor of your <code>app/Config/Koru.php</code>. Put a name before any shorter one it contains:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">public function __construct()</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="x">{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="x">    parent::__construct();</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="x">    $this-&gt;bots = ['GPTBot' =&gt; 'block', 'ExampleBot' =&gt; 'throttle'] + $this-&gt;bots;</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="x">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>$botLimits</code></th>
+<th style="text-align: right;"><code>read</code></th>
+<th style="text-align: right;"><code>expensive</code></th>
+<th style="text-align: right;"><code>write</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>throttle</code>, for each bot</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td><code>verified</code>, for each network of a verified search engine, on top of a guest's</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+<p>A bot can claim any user agent, so these rules only stop the honest ones. The limits for guests hold for the rest.
+Signed-in members keep their own limits, whatever their user agent, but a blocked one is refused for them too.</p>
+<h3 id="verify-search-engines">Verify search engines</h3>
+<p>Many scrapers claim to be Googlebot. With <code>$verifySearchEngines = true</code>, Koru asks DNS whether a visitor who claims to be
+Googlebot or Bingbot is, and gives the real ones the <code>verified</code> limits on top of a guest's. The others, and everyone
+while it's off, get only a guest's.</p>
+<p>It asks when a network has used up its guest limits, and that request waits for the DNS server, which can take a few
+seconds. The answer is cached, for a day if it's yes and five minutes if it's no. Behind a proxy it needs <code>$proxyIPs</code>, as the
+limits do.</p>
 <h2 id="counters-and-test-data">Counters and test data</h2>
 <p>Forums, topics and members keep counts, such as a topic's replies and a forum's latest post, so pages never count rows.
 If they drift, for example after editing the database by hand, rebuild them all from the posts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="go">php spark koru:recount</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="go">php spark koru:recount</span>
 </code></pre></div>
 <p>To try Koru with realistic volumes, seed about 50,000 fake posts across new forums and members. It needs
 <code>fakerphp/faker</code>, which a CodeIgniter app has as a dev dependency:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="go">php spark db:seed "Koru\Database\Seeds\KoruSeeder"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="go">php spark db:seed "Koru\Database\Seeds\KoruSeeder"</span>
 </code></pre></div>
 <h2 id="overriding-korus-views">Overriding Koru's views</h2>
 <p>Every public Koru view can be replaced from your theme. Copy the view from Koru's <code>src/Views/</code> into a <code>koru/</code> folder
@@ -830,11 +1062,11 @@ in your theme, keeping its name. For example, to change the forum home in the <c
 <code>themes/App/koru/home.php</code>. Koru uses your copy instead of its own.</p>
 <p>An overriding view receives the same data as Koru's. Koru's pages extend <code>$shell</code>, the forum's layout with its header
 and rails, and fill its <code>koru</code> section:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">extend</span><span class="p">(</span><span class="nv">$shell</span><span class="p">)</span> <span class="cp">?&gt;</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">section</span><span class="p">(</span><span class="s1">'koru'</span><span class="p">)</span> <span class="cp">?&gt;</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="x">    &lt;!-- your markup --&gt;</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">endSection</span><span class="p">()</span> <span class="cp">?&gt;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">extend</span><span class="p">(</span><span class="nv">$shell</span><span class="p">)</span> <span class="cp">?&gt;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">section</span><span class="p">(</span><span class="s1">'koru'</span><span class="p">)</span> <span class="cp">?&gt;</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="x">    &lt;!-- your markup --&gt;</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">endSection</span><span class="p">()</span> <span class="cp">?&gt;</span>
 </code></pre></div>
 <p>The shell is the <code>layout</code> view, so <code>koru/layout.php</code> in your theme replaces it. It extends your theme's <code>$layout</code> and
 fills <code>$section</code>. A page can skip the shell and extend <code>$layout</code> directly, filling <code>$section</code>.</p>
