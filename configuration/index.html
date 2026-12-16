@@ -590,6 +590,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#posting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Posting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Posting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#names-and-badges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Names and badges
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#refuse-a-post" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refuse a post
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#other-formats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other formats
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#counters-and-test-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -895,6 +945,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#posting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Posting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Posting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#names-and-badges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Names and badges
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#refuse-a-post" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refuse a post
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#other-formats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other formats
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#counters-and-test-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1051,6 +1151,21 @@
 <td><code>$challenge</code></td>
 <td><code>null</code></td>
 <td>A class that challenges guests under pressure. See <a href="#challenge-guests-instead">Challenge guests instead</a>.</td>
+</tr>
+<tr>
+<td><code>$authors</code></td>
+<td><code>Koru\Usernames</code></td>
+<td>The class that tells what name and badges to show for members. See <a href="#names-and-badges">Names and badges</a>.</td>
+</tr>
+<tr>
+<td><code>$postingRule</code></td>
+<td><code>null</code></td>
+<td>A class that can refuse a new topic or reply. See <a href="#refuse-a-post">Refuse a post</a>.</td>
+</tr>
+<tr>
+<td><code>$renderers</code></td>
+<td>Markdown</td>
+<td>The class that renders posts of each format. See <a href="#other-formats">Other formats</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -1452,14 +1567,90 @@ while it's off, get only a guest's.</p>
 <p>It asks when a network has used up its guest limits, and that request waits for the DNS server, which can take a few
 seconds. The answer is cached, for a day if it's yes and five minutes if it's no. Behind a proxy it needs <code>$proxyIPs</code>, as the
 limits do.</p>
+<h2 id="posting">Posting</h2>
+<p>Signed-in members start a topic from the <strong>New topic</strong> button of a forum, and reply from the form under a topic. What each
+member may do where follows from <a href="#restricting-forums-to-groups">the forum's groups</a>. Banned members can't post.</p>
+<p>Posts are Markdown: CommonMark with tables, task lists and bare addresses as links. They are rendered once, when saved.
+HTML in a post shows as text, links can't run scripts, and every link has <code>rel="nofollow ugc"</code>. An image shows as a link to
+it, because browsers load images by themselves, and one could point at an address that signs the reader out. A title has at most 255
+characters, a post 50,000.</p>
+<p>The form works without JavaScript. Against bots, it has a hidden field that must stay empty, it can't be sent within
+three seconds of opening it, and sending it counts towards the <code>write</code> <a href="#request-limits">limit</a>. Its routes always check
+CodeIgniter's CSRF token, whether or not your site has the <code>csrf</code> filter on.</p>
+<h3 id="names-and-badges">Names and badges</h3>
+<p>Posts and topic lists show an author's username, or <code>Member 12</code> for someone who has none. To show something else, or badges next to the name on posts, write a class
+that implements <code>Koru\AuthorProvider</code> and name it in <code>$authors</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="cp">&lt;?php</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">namespace</span> <span class="nx">App\Forum</span><span class="p">;</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="k">use</span> <span class="nx">Koru\Author</span><span class="p">;</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="k">use</span> <span class="nx">Koru\AuthorProvider</span><span class="p">;</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="k">class</span> <span class="nc">DisplayNames</span> <span class="k">implements</span> <span class="nx">AuthorProvider</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="p">{</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">authors</span><span class="p">(</span><span class="k">array</span> <span class="nv">$userIds</span><span class="p">)</span><span class="o">:</span> <span class="k">array</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>    <span class="p">{</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>        <span class="nv">$authors</span>  <span class="o">=</span> <span class="p">[];</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>        <span class="nv">$profiles</span> <span class="o">=</span> <span class="nx">model</span><span class="p">(</span><span class="s1">'ProfileModel'</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">whereIn</span><span class="p">(</span><span class="s1">'user_id'</span><span class="p">,</span> <span class="nv">$userIds</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">findAll</span><span class="p">();</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>        <span class="k">foreach</span> <span class="p">(</span><span class="nv">$profiles</span> <span class="k">as</span> <span class="nv">$profile</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>            <span class="nv">$authors</span><span class="p">[</span><span class="nv">$profile</span><span class="o">-&gt;</span><span class="na">user_id</span><span class="p">]</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">Author</span><span class="p">(</span><span class="nv">$profile</span><span class="o">-&gt;</span><span class="na">display_name</span><span class="p">,</span> <span class="nv">$profile</span><span class="o">-&gt;</span><span class="na">is_staff</span> <span class="o">?</span> <span class="p">[</span><span class="s1">'Staff'</span><span class="p">]</span> <span class="o">:</span> <span class="p">[]);</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>        <span class="p">}</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>        <span class="k">return</span> <span class="nv">$authors</span><span class="p">;</span>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>    <span class="p">}</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>Koru asks once for all the authors on a page, so look them up together.</li>
+<li>Koru escapes names and badges. Return plain text, not HTML.</li>
+<li>Someone you leave out is shown by the name saved when they posted. That is the name your class gave at the time, or
+  their username.</li>
+<li>Guests' pages <a href="#guest-page-cache">are cached</a> for up to an hour. Call <code>service('pageVersions')-&gt;everythingChanged()</code> when
+  a name or badge changes, to show it at once.</li>
+</ul>
+<h3 id="refuse-a-post">Refuse a post</h3>
+<p>To have members do something before they post, such as choose a display name, write a class that implements
+<code>Koru\PostingRule</code> and name it in <code>$postingRule</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="cp">&lt;?php</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="k">namespace</span> <span class="nx">App\Forum</span><span class="p">;</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="k">use</span> <span class="nx">CodeIgniter\Shield\Entities\User</span><span class="p">;</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="k">use</span> <span class="nx">Koru\Entities\Forum</span><span class="p">;</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="k">use</span> <span class="nx">Koru\Entities\Topic</span><span class="p">;</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="k">use</span> <span class="nx">Koru\PostingRefusal</span><span class="p">;</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="k">use</span> <span class="nx">Koru\PostingRule</span><span class="p">;</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="k">class</span> <span class="nc">NeedsDisplayName</span> <span class="k">implements</span> <span class="nx">PostingRule</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="p">{</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">refuse</span><span class="p">(</span><span class="nx">User</span> <span class="nv">$author</span><span class="p">,</span> <span class="nx">Forum</span> <span class="nv">$forum</span><span class="p">,</span> <span class="o">?</span><span class="nx">Topic</span> <span class="nv">$topic</span><span class="p">)</span><span class="o">:</span> <span class="o">?</span><span class="nx">PostingRefusal</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>    <span class="p">{</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>        <span class="k">if</span> <span class="p">(</span><span class="nx">model</span><span class="p">(</span><span class="s1">'ProfileModel'</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">hasDisplayName</span><span class="p">(</span><span class="nv">$author</span><span class="o">-&gt;</span><span class="na">id</span><span class="p">))</span> <span class="p">{</span>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>            <span class="k">return</span> <span class="k">null</span><span class="p">;</span> <span class="c1">// They may post.</span>
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>        <span class="p">}</span>
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>        <span class="k">return</span> <span class="k">new</span> <span class="nx">PostingRefusal</span><span class="p">(</span><span class="s1">'Choose a display name before you post.'</span><span class="p">,</span> <span class="nx">url_to</span><span class="p">(</span><span class="s1">'profile'</span><span class="p">),</span> <span class="s1">'Choose one'</span><span class="p">);</span>
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>    <span class="p">}</span>
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="p">}</span>
+</code></pre></div>
+<p><code>$topic</code> is the topic they reply to, or null when they start one. Members see the message and link in place of the form.
+Koru asks again when a form is sent, and then saves nothing but keeps what they wrote in the form. It asks on every topic
+page a member opens, so keep it quick. It can only refuse: a member whom the forum's groups keep out stays out.</p>
+<h3 id="other-formats">Other formats</h3>
+<p><code>$renderers</code> names the class that renders each format of post, by the <code>body_format</code> of its row. Members write <code>markdown</code>. To
+change how that's rendered, name your own class that implements <code>Koru\Rendering\Renderer</code>. Its HTML is printed as it is, so
+it must be safe. It must also write <code>{</code> as <code>&amp;#123;</code>, because CodeIgniter fills in its CSP placeholders, such as
+<code>{csp-script-nonce}</code>, anywhere on a page. Posts saved before keep their HTML, and <code>render_version</code> tells which version of the class made it.</p>
 <h2 id="counters-and-test-data">Counters and test data</h2>
 <p>Forums, topics and members keep counts, such as a topic's replies and a forum's latest post, so pages never count rows.
 If they drift, for example after editing the database by hand, rebuild them all from the posts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="go">php spark koru:recount</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="go">php spark koru:recount</span>
 </code></pre></div>
 <p>To try Koru with realistic volumes, seed about 50,000 fake posts across new forums and members. It needs
 <code>fakerphp/faker</code>, which a CodeIgniter app has as a dev dependency:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="go">php spark db:seed "Koru\Database\Seeds\KoruSeeder"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="go">php spark db:seed "Koru\Database\Seeds\KoruSeeder"</span>
 </code></pre></div>
 <h2 id="overriding-korus-views">Overriding Koru's views</h2>
 <p>Every public Koru view can be replaced from your theme. Copy the view from Koru's <code>src/Views/</code> into a <code>koru/</code> folder
@@ -1467,14 +1658,16 @@ in your theme, keeping its name. For example, to change the forum home in the <c
 <code>themes/App/koru/home.php</code>. Koru uses your copy instead of its own.</p>
 <p>An overriding view receives the same data as Koru's. Koru's pages extend <code>$shell</code>, the forum's layout with its header
 and rails, and fill its <code>koru</code> section:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">extend</span><span class="p">(</span><span class="nv">$shell</span><span class="p">)</span> <span class="cp">?&gt;</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">section</span><span class="p">(</span><span class="s1">'koru'</span><span class="p">)</span> <span class="cp">?&gt;</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="x">    &lt;!-- your markup --&gt;</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">endSection</span><span class="p">()</span> <span class="cp">?&gt;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">extend</span><span class="p">(</span><span class="nv">$shell</span><span class="p">)</span> <span class="cp">?&gt;</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">section</span><span class="p">(</span><span class="s1">'koru'</span><span class="p">)</span> <span class="cp">?&gt;</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="x">    &lt;!-- your markup --&gt;</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">endSection</span><span class="p">()</span> <span class="cp">?&gt;</span>
 </code></pre></div>
 <p>The shell is the <code>layout</code> view, so <code>koru/layout.php</code> in your theme replaces it. It extends your theme's <code>$layout</code> and
 fills <code>$section</code>. A page can skip the shell and extend <code>$layout</code> directly, filling <code>$section</code>.</p>
+<p>The shell also loads htmx and <code>koru.js</code>, so keep both in yours. The form to post with is the <code>post_form</code> view. Yours must keep
+its hidden fields, the one out of sight included, and its <code>hx-</code> attributes.</p>
 <h2 id="styling">Styling</h2>
 <p>Koru links <code>koru.css</code>, served from the package. Its rules sit in <code>koru.*</code> cascade layers, so your theme's own styles
 always win. Each <code>--koru-*</code> custom property reads a matching <code>--site-*</code> property first, so a theme can restyle the forum
